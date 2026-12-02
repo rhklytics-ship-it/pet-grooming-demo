@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pet Grooming AI Booking Assistant – RHKLytics Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Generic mobile pet grooming demo: deep teal + coral; Fredoka titles, Nunito body */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4faf9,#0d1716);--card:light-dark(#ffffff,#152321);--ink:light-dark(#12302c,#e8f5f2);--mute:light-dark(#587370,#9db8b4);
+--line:light-dark(#d9ebe8,#25403c);--pri:light-dark(#0f766e,#2aa597);--soft:light-dark(#e6f4f1,#1b302d);--acc:#ff7a59;--ok:#15803d;--bad:#c62828;--warn:#b26a00}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer}input,select,textarea{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{background:var(--pri);color:#fff;padding:14px max(4vw,16px) 0}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+.brand{display:flex;gap:12px;align-items:center;padding-bottom:12px}
+.brand h1{font-size:clamp(28px,4vw,40px)}.brand p{margin:0;color:#d4f1ec;font-size:14px;font-weight:700}
+.tabs{display:flex;gap:4px}
+.tabs button{background:transparent;color:#d4f1ec;border:0;padding:12px 18px;border-radius:14px 14px 0 0;font-weight:800}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--pri)}
+.demo-note{max-width:1240px;margin:12px auto 0;padding:0 max(4vw,16px);font-size:13px;color:var(--mute)}
+main{max-width:1240px;margin:auto;padding:16px max(4vw,16px) 48px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 30px -20px #0f766e66}
+.chat{display:flex;flex-direction:column;height:min(78vh,760px);min-height:520px}
+.chat-head{display:flex;gap:12px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.av{width:42px;height:42px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none}
+.chat-head b{display:block}.chat-head small{color:var(--ok);font-weight:800}
+.log{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:min(580px,92%);padding:10px 14px;border-radius:18px;animation:in .25s ease-out}
+.msg.bot{background:var(--soft);border-top-left-radius:5px;align-self:flex-start}
+.msg.me{background:var(--pri);color:#fff;border-top-right-radius:5px;align-self:flex-end}
+.msg.upd{border-left:4px solid var(--acc)}
+.msg p{margin:0 0 6px}.msg p:last-child{margin:0}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.msg{animation:none}}
+.w{margin-top:8px}.w.done{opacity:.55;pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{background:var(--card);color:var(--ink);border:1.5px solid var(--pri);border-radius:999px;padding:8px 14px;min-height:40px;font-weight:700;font-size:14px}
+.chip:hover{background:var(--pri);color:#fff}.chip small{font-weight:400;opacity:.8}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;padding:4px 2px}
+.cc{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;text-align:left;color:var(--ink)}
+.cc:hover{border-color:var(--acc)}.cc b{display:block;font-size:15px}.cc span{font-size:12.5px;color:var(--mute);display:block;line-height:1.35}
+.cc em{font-style:normal;font-weight:800;color:var(--acc);display:block;margin-top:6px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:8px}
+.cal .wd{font-size:12px;text-align:center;color:var(--mute);font-weight:800}
+.day{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:6px 2px;text-align:center;min-height:54px;line-height:1.15}
+.day b{display:block;font-size:16px}.day small{font-size:11px;color:var(--ok);font-weight:800}
+.day:hover:not(:disabled){border-color:var(--acc)}
+.day:disabled{opacity:.6;cursor:not-allowed;background:repeating-linear-gradient(135deg,transparent 0 6px,var(--line) 6px 7px)}.day:disabled small{color:var(--bad)}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.slot{border:1.5px solid var(--pri);background:var(--card);color:var(--ink);border-radius:14px;padding:10px;text-align:left;min-height:52px}
+.slot small{display:block;color:var(--ok);font-weight:800}.slot:disabled{border-color:var(--line);opacity:.6;cursor:not-allowed}.slot:disabled small{color:var(--bad)}
+.form{display:grid;gap:8px;margin-top:8px}
+.form input{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:14px;padding:12px 18px;font-weight:800;min-height:46px}
+.btn:hover{filter:brightness(1.06)}.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.compose{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.compose input{flex:1;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
+.box{padding:18px;position:sticky;top:12px}.box h2{font-size:26px;color:var(--pri)}
+.pets{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;background:var(--soft);border-radius:16px;margin:12px 0;padding:12px}
+.pets figure{margin:0;text-align:center;font-size:12px;font-weight:800}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:14px}
+dt{color:var(--mute)}dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.style{background:light-dark(#fff4ef,#2c1f1a);border-radius:12px;padding:8px 10px;font-size:13px;margin-top:8px}
+.lines{border-top:1px dashed var(--line);margin-top:12px;padding-top:10px;font-size:14px}
+.lines div{display:flex;justify-content:space-between;gap:8px}.lines span:last-child{white-space:nowrap}
+.total{font-size:20px;font-weight:800;border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+.hold{margin-top:12px;padding:8px 10px;border-radius:12px;background:light-dark(#fff1e6,#3a2512);font-size:13px;font-weight:800}
+.how{margin-top:16px;padding:16px 18px;font-size:14px}.how h3{font-size:20px;margin-bottom:6px;color:var(--pri)}.how ul{margin:0;padding-left:18px}.how li{margin:5px 0}
+.how .pain{color:var(--mute);font-style:italic}
+.empty{color:var(--mute);font-size:14px}
+.rcpt{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:8px;font-size:14px}
+.rcpt .ref{font-size:24px;font-family:Fredoka,sans-serif;font-weight:600;color:var(--acc)}
+.wa{white-space:pre-wrap;background:light-dark(#e7f8ec,#16301f);border-radius:12px;padding:10px;font-size:13px;margin-top:8px}
+.tl{display:flex;gap:4px;margin:10px 0}.tl div{flex:1;text-align:center;font-size:11px;color:var(--mute);font-weight:800}
+.tl i{display:block;height:6px;border-radius:3px;background:var(--line);margin-bottom:4px}.tl .on i{background:var(--pri)}.tl .on{color:var(--ink)}
+.eta{font-size:22px;font-weight:800;color:var(--pri);font-family:Fredoka,sans-serif}
+.modal{position:fixed;inset:0;background:#06201dcc;display:none;place-items:center;padding:16px;z-index:9}.modal.on{display:grid}
+.pay{background:var(--card);color:var(--ink);border-radius:20px;width:min(440px,100%);padding:22px;max-height:94vh;overflow:auto}
+.pay h3{font-size:26px}.amt{font-size:30px;font-weight:800;margin:6px 0 12px}
+.test{background:light-dark(#eef4ff,#1b2538);border-radius:12px;padding:10px;font-size:13px;margin-bottom:12px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.err{color:var(--bad);font-weight:800;font-size:14px;min-height:20px}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid #fff8;border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-4px;margin-right:8px}
+@keyframes sp{to{transform:rotate(1turn)}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{padding:14px 16px}.kpi span{font-size:13px;color:var(--mute)}.kpi b{display:block;font-size:clamp(24px,3vw,32px);font-family:Fredoka,sans-serif;color:var(--pri)}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+@media(max-width:900px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+.sec{padding:16px 18px;margin-bottom:16px}.sec h3{font-size:22px;margin-bottom:10px;color:var(--pri)}
+.cap{display:grid;grid-template-columns:110px minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.bar{height:14px;background:var(--soft);border-radius:7px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pri)}.bar i.full{background:var(--acc)}
+.cap span:last-child{text-align:right;white-space:nowrap;font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:800}td.n{text-align:right;white-space:nowrap}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:800;background:#d9f2e3;color:#1d6b40;white-space:nowrap}
+.tag.w{background:#ffe9c7;color:#8a4b00}.tag.g{background:#e1ecea;color:#2f4a46}.tag.c{background:#f6d5d1;color:#8d2a20}
+.mini{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:5px 9px;font-size:13px;margin:2px 0}
+.mini.a{background:var(--pri);border-color:var(--pri);color:#fff}.mini.l{border-color:var(--acc);color:var(--acc)}
+.set label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0;font-size:14px}
+.set input[type=number]{width:84px;padding:8px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.blk{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.scroll{overflow-x:auto}
+[hidden]{display:none!important}
+@media(max-width:600px){table{font-size:13px}.cap{grid-template-columns:86px minmax(0,1fr) 48px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">
+      <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="22" fill="#fff"/><g fill="#ff7a59"><ellipse cx="23" cy="28" rx="8" ry="6.5"/><circle cx="14" cy="19" r="3.4"/><circle cx="20" cy="13.5" r="3.4"/><circle cx="26" cy="13.5" r="3.4"/><circle cx="32" cy="19" r="3.4"/></g></svg>
+      <div><h1>Pawfect Mobile Grooming</h1><p>AI booking assistant for groomers · Arabic & English, 24/7</p></div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabC" aria-selected="true">Customer view</button>
+      <button role="tab" id="tabD" aria-selected="false">Groomer dashboard</button>
+    </div>
+  </div>
+</header>
+<p class="demo-note">Generic demo by RHKLytics for UAE pet groomers. "Pawfect" is a sample brand: prices, pets and bookings are sample data, payments are in test mode, and everything is saved in this browser only. This demo replies in English; the live version also replies in Arabic.</p>
+
+<main>
+<section id="viewC">
+  <div class="grid">
+    <div class="panel chat">
+      <div class="chat-head"><div class="av" id="avatar"></div><div><b>Luna · Pawfect booking assistant</b><small>Online · replies instantly, 24/7</small></div></div>
+      <div class="log" id="log" aria-live="polite"></div>
+      <form class="compose" id="compose">
+        <input id="txt" autocomplete="off" placeholder="e.g. Full groom for my shih tzu on Saturday in JVC" aria-label="Message">
+        <button class="btn" type="submit">Send</button>
+      </form>
+    </div>
+    <aside>
+      <div class="panel box" id="box"></div>
+      <div class="panel how">
+        <h3>What this fixes (from Google reviews)</h3>
+        <ul>
+          <li><span class="pain">"Shaved her far shorter than we asked"</span> → a style card for each pet (body, legs, face, photo), saved and read back at the door before any clipping.</li>
+          <li><span class="pain">"Over an hour late with no notice"</span> → live ETA. The groomer taps "running late" and the customer gets a new time right away.</li>
+          <li><span class="pain">"Never told us they stopped taking online payment"</span> → payment options stated up front: pay now by card, or card or cash at the door.</li>
+          <li><span class="pain">"The price was much higher than expected"</span> → price by pet size and coat, with any de-matting fee agreed before booking, for every pet.</li>
+          <li><span class="pain">"Whoever runs the WhatsApp can't answer"</span> → instant answers and bookings 24/7, and staff only handle exceptions.</li>
+          <li><b>Try:</b> type <b>0505551234</b> to rebook Bella's saved style, or <b>track PAW-30117</b>, then press "Running late" in the dashboard.</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section id="viewD" hidden>
+  <div class="kpis" id="kpis"></div>
+  <div class="dgrid">
+    <div>
+      <div class="panel sec">
+        <h3>Today's route</h3>
+        <p class="empty" style="margin-top:-4px">Move each visit along, or tell the customer you are running late. They get the update in chat and on WhatsApp.</p>
+        <div class="scroll"><table id="route"></table></div>
+      </div>
+      <div class="panel sec">
+        <h3>Van capacity, next 14 days</h3>
+        <div id="caps"></div>
+      </div>
+      <div class="panel sec">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <h3 style="margin:0">Upcoming bookings</h3><button class="mini" id="csv">Export CSV</button>
+        </div>
+        <div class="scroll"><table id="tbl"></table></div>
+      </div>
+    </div>
+    <div>
+      <div class="panel sec set">
+        <h3>Booking rules</h3>
+        <label>Max visits per day <input type="number" id="sLimit" min="1" max="99"></label>
+        <label>Vans (visits per window) <input type="number" id="sSlot" min="1" max="99"></label>
+        <label>Minimum notice (hours) <input type="number" id="sLead" min="0" max="240"></label>
+        <p class="empty" style="margin:4px 0 10px">Changes apply to the assistant right away.</p>
+        <b style="font-size:14px">Close a day</b>
+        <div style="display:flex;gap:8px;margin-top:6px"><input type="date" id="bDate" class="mini" style="flex:1;padding:8px"><button class="mini" id="bAdd">Close day</button></div>
+        <div class="blk" id="blk"></div>
+      </div>
+      <div class="panel sec">
+        <h3>Demo controls</h3>
+        <p class="empty" style="margin-top:0">Reset restores the sample route, pets and saved styles.</p>
+        <button class="btn ghost" id="reset">Reset demo data</button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="payT">
+  <form class="pay" id="payF" novalidate>
+    <h3 id="payT">Secure checkout</h3>
+    <div class="amt" id="payAmt"></div>
+    <div class="test"><b>Test mode.</b> Approved: 4242 4242 4242 4242 · Declined: 4000 0000 0000 0002 · any future expiry and 3-digit CVC.</div>
+    <div class="form">
+      <input id="cName" placeholder="Name on card" autocomplete="cc-name">
+      <input id="cNum" placeholder="Card number" inputmode="numeric" autocomplete="cc-number" maxlength="23">
+      <div class="row2"><input id="cExp" placeholder="MM / YY" inputmode="numeric" maxlength="7"><input id="cCvc" placeholder="CVC" inputmode="numeric" maxlength="4"></div>
+      <div class="err" id="payErr"></div>
+      <button class="btn" id="payBtn" type="submit">Pay</button>
+      <button class="btn ghost" id="payX" type="button">Cancel</button>
+    </div>
+  </form>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AED=n=>'AED '+Math.round(n).toLocaleString('en-US');
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const dlabel=s=>new Date(s+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const hm=d=>d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const tnow=()=>hm(new Date());
+
+/* ---------- catalogue (sample) ---------- */
+const SIZES={dog:[['small','Small','under 10 kg'],['medium','Medium','10 – 25 kg'],['large','Large','25 – 40 kg'],['giant','Giant','over 40 kg']],cat:[['short','Short hair',''],['long','Long hair','Persian, Maine Coon…']]};
+const SZI={small:0,medium:1,large:2,giant:3,short:0,long:1};
+const PKGS={dog:[
+  {id:'full',name:'Full groom',p:[220,280,350,450],inc:['Bath, conditioner and blow-dry','Haircut to your style card','Nails, ears and paw pads','Sanitary trim and cologne'],style:true},
+  {id:'bath',name:'Bath & tidy',p:[150,190,240,300],inc:['Bath, conditioner and blow-dry','Brush-out and de-shed','Nails and ears','Face, feet and tail tidy']},
+  {id:'puppy',name:'Puppy intro (under 6 months)',p:[130,150,170,190],inc:['Gentle bath and dry','Face and paw tidy','Nails','Extra time to get used to the van']},
+  {id:'nails',name:'Nails & ears only',p:[70,70,80,90],inc:['Nail clip and file','Ear clean','Paw balm']}],
+ cat:[
+  {id:'cfull',name:'Cat full groom',p:[260,320],inc:['Bath and blow-dry','Haircut to your style card (lion cut optional)','Nails and ears','Calm, cat-only van slot'],style:true},
+  {id:'cbath',name:'Cat bath & brush',p:[200,240],inc:['Bath and blow-dry','Full brush-out and de-shed','Nails and ears']},
+  {id:'cnails',name:'Nails & ears only',p:[70,70],inc:['Nail clip','Ear clean']}]};
+const PK=Object.fromEntries([...PKGS.dog,...PKGS.cat].map(p=>[p.id,p]));
+const MAT=60;
+const STY={body:[['Teddy, long and fluffy','teddy'],['Medium, about 2 cm','medium'],['Short summer cut, about 1 cm','short']],
+ legs:[['Same length as body','same'],['Shorter than body','shorter'],['Fluffier than body','fluffy']],
+ face:[['Round teddy face','round'],['Breed standard','standard'],['Just tidy around the eyes','tidy']],
+ cat:[['Brush-out only, no clipping','none'],['Belly and sanitary trim','sanitary'],['Lion cut (mane, boots, tail tuft)','lion']]};
+const SN=Object.fromEntries(Object.values(STY).flat().map(([l,v])=>[v,l]));
+const AREAS={'Marina / JBR / JLT':0,'Palm Jumeirah':0,'Downtown / Business Bay':0,'JVC / Al Barsha':0,'Arabian Ranches / Motor City':0,'Jumeirah / Umm Suqeim':0,'Mirdif / Festival City':0,'Sharjah':50};
+const AREX=[['Sharjah',/sharjah/],['Marina / JBR / JLT',/marina|jbr|jlt/],['Palm Jumeirah',/palm/],['Downtown / Business Bay',/downtown|business bay|difc/],['JVC / Al Barsha',/jvc|jvt|barsha|tecom/],['Arabian Ranches / Motor City',/ranches|motor city|sports city|damac|springs|meadows/],['Jumeirah / Umm Suqeim',/jumeirah|umm suqeim|al safa|al wasl/],['Mirdif / Festival City',/mirdif|festival|rashidiya/]];
+const BREEDS=[[/shih ?tzu|maltese|yorkie|yorkshire|pomeranian|chihuahua|toy poodle|bichon|havanese|lhasa|maltipoo|pug|dachshund|papillon|cavalier/,'dog','small'],[/cocker|beagle|french bulldog|frenchie|cavapoo|cockapoo|schnauzer|corgi|westie|border collie|shiba|miniature poodle|spaniel/,'dog','medium'],[/golden|labrador|lab\b|husky|german shepherd|doodle|standard poodle|retriever|boxer|samoyed|dalmatian|malinois/,'dog','large'],[/great dane|bernese|newfoundland|st\.? bernard|mastiff|malamute|leonberger/,'dog','giant'],[/persian|maine coon|ragdoll|himalayan|norwegian|long ?hair/,'cat','long'],[/british shorthair|siamese|bengal|short ?hair|tabby|sphynx|scottish fold/,'cat','short']];
+const SLOTS=[{id:'s1',label:'8 – 10 am',h:8},{id:'s2',label:'10 am – 12 pm',h:10},{id:'s3',label:'12 – 2 pm',h:12},{id:'s4',label:'2 – 4 pm',h:14},{id:'s5',label:'4 – 6 pm',h:16}];
+const SL=Object.fromEntries(SLOTS.map(s=>[s.id,s]));
+const GROOMERS=['Maria (van 1)','Joy (van 2)'];
+const STEPS=[['booked','Booked'],['assigned','Groomer assigned'],['onway','On the way'],['arrived','Arrived'],['grooming','Grooming'],['done','Done']];
+const SIDX=Object.fromEntries(STEPS.map((s,i)=>[s[0],i]));
+
+/* ---------- storage ---------- */
+const KEY='rhk-petgroom-demo-v1';
+let db;
+const bella={name:'Bella',type:'dog',breed:'Shih Tzu',size:'small',pkg:'full',matted:false,style:{body:'teddy',legs:'same',face:'round',note:'Keep the ears long, she hates the dryer on her face'}};
+function seed(){
+  const s={v:1,settings:{dailyLimit:10,slotCap:2,leadHours:4,blocked:[ymd(addDays(today0(),9))]},bookings:[],holds:[],profiles:{}};
+  const names=['Sarah K.','Ahmed S.','Emma L.','Rohan P.','Hana M.','Lucas B.','Mariam A.','Chloe D.','Vikram N.','Aisha R.'];
+  const petsS=[{name:'Max',type:'dog',breed:'Golden Retriever',size:'large',pkg:'bath'},{name:'Coco',type:'dog',breed:'Pomeranian',size:'small',pkg:'full',style:{body:'teddy',legs:'same',face:'round'}},{name:'Simba',type:'cat',breed:'Persian',size:'long',pkg:'cfull',style:{cat:'lion'}},{name:'Rocky',type:'dog',breed:'French Bulldog',size:'medium',pkg:'bath'},{name:'Luna',type:'cat',breed:'British Shorthair',size:'short',pkg:'cbath'},{name:'Milo',type:'dog',breed:'Cavapoo',size:'medium',pkg:'full',style:{body:'medium',legs:'same',face:'round'}}];
+  const areas=Object.keys(AREAS);const plan=[[0,6],[1,5],[2,10],[3,4],[4,7],[6,6],[7,3],[-14,1]];let i=0;
+  for(const [off,n] of plan){const date=ymd(addDays(today0(),off));
+    for(let k=0;k<n;k++){const pet={...petsS[i%petsS.length],matted:i%5===0};
+      s.bookings.push({ref:'PAW-'+(30100+i*17),sample:true,created:Date.now()-86400e3*(3+i%4),name:names[i%names.length],phone:'+971 50 '+(2000000+i*6131).toString().slice(0,7),pets:[pet],area:areas[i%7],address:'Sample address',date,slot:SLOTS[k%5].id,pay:i%2?'card':'door',paid:i%2===1,status:off<0?'done':'booked',groomer:'',eta:null,log:[{t:'',m:'Booking confirmed'}]});i++}}
+  // returning customer with saved style
+  const past=s.bookings[s.bookings.length-1];Object.assign(past,{name:'Sarah K.',phone:'+971 50 555 1234',pets:[{...bella}],area:'JVC / Al Barsha',address:'Villa 7, District 12, JVC'});
+  s.profiles['0505551234']={name:'Sarah K.',phone:'+971 50 555 1234',area:'JVC / Al Barsha',address:'Villa 7, District 12, JVC',pets:[{...bella}]};
+  // live visit for the demo
+  const j=s.bookings.find(b=>b.ref==='PAW-30117');const st=new Date();st.setMinutes(st.getMinutes()+25);
+  Object.assign(j,{name:'Emma L.',pets:[{name:'Coco',type:'dog',breed:'Pomeranian',size:'small',pkg:'full',matted:false,style:{body:'teddy',legs:'same',face:'round',note:''}}],status:'onway',groomer:GROOMERS[0],eta:st.getTime(),
+    log:[{t:'08:02',m:'Booking confirmed'},{t:'09:10',m:'Maria (van 1) is your groomer today'},{t:tnow(),m:'Maria is on the way. Arriving around '+hm(st)+'.'}]});
+  return s}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return s}catch(e){}return null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+
+/* ---------- capacity ---------- */
+function purge(){const n=Date.now();db.holds=db.holds.filter(h=>h.exp>n)}
+function used(date,slot,ex){purge();let n=db.bookings.filter(b=>b.status!=='cancelled'&&b.date===date&&(!slot||b.slot===slot)).length;return n+db.holds.filter(h=>h.id!==ex&&h.date===date&&(!slot||h.slot===slot)).length}
+function dayLeft(date,ex){return db.settings.blocked.includes(date)?0:Math.max(0,db.settings.dailyLimit-used(date,null,ex))}
+function tooSoon(date,slot){const t=new Date(date+'T00:00');t.setHours(SL[slot].h);return t-Date.now()<db.settings.leadHours*3600e3}
+function slotLeft(date,slot,ex){if(tooSoon(date,slot))return -1;return Math.min(dayLeft(date,ex),Math.max(0,db.settings.slotCap-used(date,slot,ex)))}
+function dayState(date,ex){if(date<ymd(today0()))return{ok:false,why:'in the past'};
+  if(db.settings.blocked.includes(date))return{ok:false,why:'a day off for our vans',short:'Closed'};
+  if(dayLeft(date,ex)===0)return{ok:false,why:'fully booked',short:'Full'};
+  if(SLOTS.every(s=>tooSoon(date,s.id)))return{ok:false,why:'too soon for today',short:'Too soon'};
+  if(!SLOTS.some(s=>slotLeft(date,s.id,ex)>0))return{ok:false,why:'fully booked',short:'Full'};return{ok:true,left:dayLeft(date,ex)}}
+function nextFree(from,n=3){const out=[];let d=new Date(from+'T00:00');for(let i=0;i<45&&out.length<n;i++){d=addDays(d,1);const s=ymd(d);if(dayState(s,holdId).ok)out.push(s)}return out}
+
+/* ---------- pricing ---------- */
+function petPrice(p){const k=PK[p.pkg];if(!k||!p.size)return 0;return k.p[SZI[p.size]]+(p.matted?MAT:0)}
+function quote(o){const pets=(o.pets||[]).filter(p=>p.pkg&&p.size);if(!pets.length)return null;const fee=o.area?AREAS[o.area]:0;return{pets:pets.map(petPrice),fee,total:pets.reduce((a,p)=>a+petPrice(p),0)+fee}}
+function priceLines(o){const q=quote(o);if(!q)return'';return (o.pets||[]).filter(p=>p.pkg&&p.size).map(p=>`<div><span>${esc(p.name)} · ${esc(PK[p.pkg].name)}</span><span>${AED(PK[p.pkg].p[SZI[p.size]])}</span></div>`+(p.matted?`<div><span>${esc(p.name)} · de-matting</span><span>${AED(MAT)}</span></div>`:'')).join('')+
+  (o.area?`<div><span>Call-out · ${esc(o.area)}</span><span>${q.fee?AED(q.fee):'Free'}</span></div>`:'')+`<div class="total"><span>Total</span><span>${AED(q.total)}</span></div>`}
+function styleText(p){if(!p.style)return'';const s=p.style;const parts=p.type==='cat'?[SN[s.cat]]:[s.body&&'Body: '+SN[s.body],s.legs&&'Legs: '+SN[s.legs],s.face&&'Face: '+SN[s.face]];return parts.filter(Boolean).join(' · ')+(s.note?' · Note: '+s.note:'')+(s.photo?' · Reference photo':'')}
+
+/* ---------- drawing ---------- */
+function petSvg(p,w=72){const cat=p&&p.type==='cat';const c=p?['#e0b083','#c98a4b','#f2e2c9','#7a5a3c','#9aa4b1','#3b3b3b'][(p.name||'').length%6]:'#cde8e3';
+  return cat?`<svg viewBox="0 0 80 80" width="${w}" height="${w}" aria-hidden="true"><path d="M16 30 L20 8 L34 22 Z M64 30 L60 8 L46 22 Z" fill="${c}"/><circle cx="40" cy="44" r="26" fill="${c}"/><circle cx="31" cy="40" r="3.5" fill="#1d2a28"/><circle cx="49" cy="40" r="3.5" fill="#1d2a28"/><path d="M37 50 h6 l-3 3z" fill="#ff7a59"/><path d="M20 50 h12 M20 55 h12 M48 50 h12 M48 55 h12" stroke="#1d2a28" stroke-width="1.2" opacity=".5"/></svg>`
+  :`<svg viewBox="0 0 80 80" width="${w}" height="${w}" aria-hidden="true"><ellipse cx="17" cy="34" rx="9" ry="17" fill="${c}" opacity=".8" transform="rotate(18 17 34)"/><ellipse cx="63" cy="34" rx="9" ry="17" fill="${c}" opacity=".8" transform="rotate(-18 63 34)"/><circle cx="40" cy="42" r="24" fill="${c}"/><ellipse cx="40" cy="52" rx="12" ry="9" fill="#fff" opacity=".55"/><circle cx="31" cy="38" r="3.5" fill="#1d2a28"/><circle cx="49" cy="38" r="3.5" fill="#1d2a28"/><ellipse cx="40" cy="48" rx="4.5" ry="3.2" fill="#1d2a28"/><path d="M36 54 q4 4 8 0" stroke="#1d2a28" stroke-width="1.6" fill="none"/></svg>`}
+$('#avatar').innerHTML=petSvg({type:'dog',name:'Luna'},34);
+
+/* ---------- chat ---------- */
+const log=$('#log');
+let order={pets:[]},pet={},current=null,mode=null,holdId=null,holdExp=0,watch=null,seen={};
+function scroll(){requestAnimationFrame(()=>log.scrollTop=log.scrollHeight)}
+function bot(html,widget,cls){const m=document.createElement('div');m.className='msg bot'+(cls?' '+cls:'');m.innerHTML=html;if(widget){widget.classList.add('w');m.appendChild(widget)}log.appendChild(m);scroll();return m}
+function me(t){freeze();const m=document.createElement('div');m.className='msg me';m.textContent=t;log.appendChild(m);scroll()}
+function freeze(){log.querySelectorAll('.w:not(.done)').forEach(w=>w.classList.add('done'))}
+function el(html){const d=document.createElement('div');d.innerHTML=html;return d}
+function chips(opts,fn){const d=el('');d.className='chips';opts.forEach(([label,val,sub])=>{const b=document.createElement('button');b.className='chip';b.type='button';b.innerHTML=esc(label)+(sub?` <small>${esc(sub)}</small>`:'');b.onclick=()=>fn(val,label);d.appendChild(b)});return d}
+
+const PFLOW=['type','name','size','pkg','body','legs','face','cat','matted','more'];
+const BFLOW=['area','address','date','slot','contact','pay','review'];
+function pneed(f){if(['body','legs','face'].includes(f))return pet.type==='dog'&&PK[pet.pkg]?.style&&(!pet.style||!pet.style[f]);if(f==='cat')return pet.type==='cat'&&PK[pet.pkg]?.style&&(!pet.style||!pet.style.cat);
+  if(f==='matted')return pet.matted===undefined&&pet.pkg&&!/nails/.test(pet.pkg);if(f==='more')return true;return pet[f]===undefined}
+function bneed(f){if(f==='contact')return !(order.name&&order.phone);if(f==='review')return true;return order[f]===undefined}
+function next(){mode='order';if(!order.petsDone){current=PFLOW.find(pneed);if(current==='more'&&order.skipMore){finishPet();return next()}}else current=BFLOW.find(bneed);ASK[current]();renderBox()}
+function finishPet(){if(pet.matted===undefined)pet.matted=false;order.pets.push(pet);pet={};order.petsDone=true;order.skipMore=false}
+function setStyle(k,v){pet.style=pet.style||{};pet.style[k]=v}
+
+const ASK={
+ type(){bot(`<p>${order.pets.length?'Lovely, another one!':'Happy to help!'} Is it a dog or a cat?</p>`,chips([['Dog','dog'],['Cat','cat']],(v,l)=>{me(l);pet.type=v;next()}))},
+ name(){bot(`<p>What's your ${pet.type}'s name? You can add the breed too, for example "Bella, shih tzu".</p>`)},
+ size(){bot(`<p>How big is ${esc(pet.name)}? Prices go by size, so there are no surprises later.</p>`,chips(SIZES[pet.type].map(s=>[s[1],s[0],s[2]]),(v,l)=>{me(l);pet.size=v;next()}))},
+ pkg(){const w=el('');w.className='cards';PKGS[pet.type].forEach(k=>{const b=document.createElement('button');b.type='button';b.className='cc';b.innerHTML=`<b>${esc(k.name)}</b><span>${k.inc.map(esc).join(' · ')}</span><em>${AED(k.p[SZI[pet.size]])}</em>`;
+   b.onclick=()=>{me(k.name);pet.pkg=k.id;next()};w.appendChild(b)});bot(`<p>Which groom for ${esc(pet.name)}? Prices are for a ${esc(SIZES[pet.type].find(s=>s[0]===pet.size)[1].toLowerCase())} ${pet.type}.</p>`,w)},
+ body(){bot(`<p>Let's make ${esc(pet.name)}'s style card, so the groomer cuts exactly what you want. <b>Body length?</b></p>`,chips(STY.body,(v,l)=>{me(l);setStyle('body',v);next()}))},
+ legs(){bot('<p><b>Legs and paws?</b></p>',chips(STY.legs,(v,l)=>{me(l);setStyle('legs',v);next()}))},
+ face(){const w=el('');w.appendChild(chips(STY.face,(v,l)=>{me(l);setStyle('face',v);next()}));
+   w.insertAdjacentHTML('beforeend','<div class="chips"><label class="chip" style="display:inline-flex;align-items:center">Add a reference photo<input type="file" accept="image/*" hidden></label></div>');
+   w.querySelector('input').onchange=e=>{const f=e.target.files[0];if(!f)return;setStyle('photo',f.name);me('Reference photo: '+f.name);bot(`<p>Photo saved to ${esc(pet.name)}'s card.</p>`);ASK.face()};
+   bot(`<p><b>Face?</b> Type any extra notes too, like "keep the ears long".</p>`,w)},
+ cat(){bot(`<p>How should we groom ${esc(pet.name)}?</p>`,chips(STY.cat,(v,l)=>{me(l);setStyle('cat',v);next()}))},
+ matted(){bot(`<p>Any knots or matting in ${esc(pet.name)}'s coat? Gentle de-matting is <b>${AED(MAT)}</b> extra, so it is better to know now than at the door.</p>`,chips([['No, coat is fine','n'],['Yes, some matting','y','+'+AED(MAT)],['Not sure','u']],(v,l)=>{me(l);pet.matted=v==='y';if(v==='u')bot('<p>No problem. The groomer will check first and ask you before adding anything.</p>');next()}))},
+ more(){const p=pet;bot(`<p>${esc(p.name)} is all set${p.style?': '+esc(styleText(p)):''}. Another pet for the same visit? Extra pets have no extra call-out fee.</p>`,chips([['Add another pet','y'],['No, just '+(order.pets.length?'these':p.name),'n']],(v,l)=>{me(l);order.pets.push(pet);pet={};if(v==='n')order.petsDone=true;next()}))},
+ area(){bot('<p>Where should the van come? Pick your area.</p>',chips(Object.keys(AREAS).map(k=>[k,k,AREAS[k]?'+'+AED(AREAS[k]):'']),(v,l)=>{me(l);order.area=v;next()}))},
+ address(){bot(`<p>And the address in ${esc(order.area)}? Villa or building, and where the van can park.</p>`)},
+ date(){const w=el('');w.className='cal';const t=today0();['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(x=>w.insertAdjacentHTML('beforeend',`<div class="wd">${x}</div>`));
+   for(let i=0;i<(t.getDay()+6)%7;i++)w.appendChild(document.createElement('span'));
+   for(let i=0;i<28;i++){const d=addDays(t,i),s=ymd(d),st=dayState(s,holdId);const b=document.createElement('button');b.type='button';b.className='day';b.disabled=!st.ok;
+     b.innerHTML=`<b>${d.getDate()}</b><small>${st.ok?st.left+' left':esc(st.short||'')}</small>`;b.title=dlabel(s);b.onclick=()=>{me(dlabel(s));if(trySetDate(s))next();else ASK.date()};w.appendChild(b)}
+   bot('<p>Which day? Full days are crossed out.</p>',w)},
+ slot(){const w=el('');w.className='slots';SLOTS.forEach(s=>{const n=slotLeft(order.date,s.id,holdId);const b=document.createElement('button');b.type='button';b.className='slot';b.disabled=n<=0;
+     b.innerHTML=`${esc(s.label)}<small>${n<0?'Too soon':n===0?'Fully booked':n+' van'+(n>1?'s':'')+' free'}</small>`;b.onclick=()=>{me(s.label);pickSlot(s.id)};w.appendChild(b)});
+   bot(`<p>Arrival window on <b>${esc(dlabel(order.date))}</b>? You get a live ETA on the day, and a message straight away if we are running late.</p>`,w)},
+ contact(){const w=el(`<form class="form"><input name="n" placeholder="Your name" autocomplete="name"><input name="p" placeholder="Mobile (WhatsApp)" inputmode="tel" autocomplete="tel"><div class="err"></div><button class="btn">Continue</button></form>`);
+   const f=w.querySelector('form');f.n.value=order.name||'';f.p.value=order.phone||'';
+   f.onsubmit=e=>{e.preventDefault();const n=f.n.value.trim(),p=f.p.value.trim();if(n.length<2||!/^\+?[\d\s-]{8,}$/.test(p)){w.querySelector('.err').textContent='Please add your name and a valid mobile number.';return}
+     me(`${n} · ${p}`);order.name=n;order.phone=p;next()};bot('<p>Who should we send the ETA and confirmation to?</p>',w)},
+ pay(){bot(`<p>How would you like to pay <b>${AED(quote(order).total)}</b>? Both are fine, there is no extra charge either way.</p>`,chips([['Pay now by card','card','instant confirmation'],['Pay at the door','door','card or cash to the groomer']],(v,l)=>{me(l);order.pay=v;next()}))},
+ review(){const w=el(`<div class="rcpt">${summaryList()}<div class="lines">${priceLines(order)}</div>
+     <p style="font-size:13px;margin:10px 0 0">${order.pay==='card'?'Paid now by card. Free cancellation up to 24 hours before.':'Pay the groomer by card or cash after the groom. Bank transfer is not accepted at the door.'} The groomer reads your style card back to you before starting.</p>
+     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="goBook" type="button">${order.pay==='card'?'Pay '+AED(quote(order).total)+' and book':'Confirm booking'}</button></div></div>`);
+   w.appendChild(chips([['Change pets','pets'],['Change date or time','date'],['Change address','addr'],['Change payment','pay']],(v,l)=>{me(l);edit(v)}));
+   w.querySelector('#goBook').onclick=()=>order.pay==='card'?openPay():confirmBooking('');
+   bot('<p>Here is your booking. All good?</p>',w)}
+};
+function edit(v){if(v==='pets'){order.pets=[];order.petsDone=false;pet={}}if(v==='date'){releaseHold();delete order.date;delete order.slot}if(v==='addr'){delete order.area;delete order.address}if(v==='pay')delete order.pay;next()}
+function summaryList(o=order){const rows=[['Pets',(o.pets||[]).map(p=>p.name+(p.breed?' ('+p.breed+')':'')).join(', ')],['Area',o.area],['Address',o.address],['Date',o.date&&dlabel(o.date)],['Arrival',o.slot&&SL[o.slot].label],['Payment',o.pay==='card'?'Card, paid now':o.pay==='door'?'At the door (card or cash)':null],['Name',o.name],['Mobile',o.phone]];
+  return '<dl>'+rows.filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')+'</dl>'+(o.pets||[]).filter(p=>p.style).map(p=>`<div class="style"><b>${esc(p.name)}'s style card:</b> ${esc(styleText(p))}</div>`).join('')}
+function trySetDate(s){const st=dayState(s,holdId);if(!st.ok){const alt=nextFree(s);bot(`<p>Sorry, <b>${esc(dlabel(s))}</b> is ${esc(st.why)}.${alt.length?' The next open days are '+alt.map(a=>'<b>'+esc(dlabel(a))+'</b>').join(', ')+'.':''}</p>`);return false}
+  if(order.date!==s){releaseHold();delete order.slot}order.date=s;return true}
+function pickSlot(id){if(slotLeft(order.date,id,holdId)<=0){bot('<p>That window was just taken. Here is the updated availability.</p>');ASK.slot();return}
+  releaseHold();holdId='h'+Math.random().toString(36).slice(2,9);holdExp=Date.now()+10*60e3;db.holds.push({id:holdId,date:order.date,slot:id,exp:holdExp});save();
+  order.slot=id;bot(`<p>Holding <b>${esc(SL[id].label)}</b> on ${esc(dlabel(order.date))} for 10 minutes while you finish.</p>`);next()}
+function releaseHold(){if(holdId){db.holds=db.holds.filter(h=>h.id!==holdId);save()}holdId=null}
+
+/* ---------- understanding typed text ---------- */
+function parseDate(s){const t=today0();if(/day after tomorrow/.test(s))return addDays(t,2);if(/\btomorrow\b/.test(s))return addDays(t,1);if(/\btoday\b/.test(s))return t;
+  const wd=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];for(let i=0;i<7;i++)if(new RegExp('\\b('+wd[i]+'|'+wd[i].slice(0,3)+')\\b').test(s)){let n=(i-t.getDay()+7)%7||7;if(/next week/.test(s)&&n<7)n+=7;return addDays(t,n)}
+  const M=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];let m,d,mo;
+  if(m=s.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*/)){d=+m[1];mo=M.indexOf(m[2])}else if(m=s.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2})(?:st|nd|rd|th)?\b/)){d=+m[2];mo=M.indexOf(m[1])}
+  if(d==null||mo<0||d<1||d>31)return null;let r=new Date(t.getFullYear(),mo,d);if(r<t)r=new Date(t.getFullYear()+1,mo,d);return r}
+function extract(t){const s=t.toLowerCase(),got=[];
+  if(!order.petsDone){
+    const br=BREEDS.find(b=>b[0].test(s));if(br){if(pet.type===undefined)pet.type=br[1];if(pet.type===br[1]){if(pet.size===undefined){pet.size=br[2];}pet.breed=pet.breed||(s.match(br[0])[0].replace(/\b\w/g,c=>c.toUpperCase()));got.push(pet.breed)}}
+    if(pet.type===undefined){if(/\b(dog|puppy|pup)\b/.test(s)){pet.type='dog';got.push('a dog')}else if(/\b(cat|kitten)\b/.test(s)){pet.type='cat';got.push('a cat')}}
+    const nm=t.match(/(?:named|called|name is|name's)\s+([A-Z]?[a-z]+)/i);if(nm&&pet.name===undefined){pet.name=nm[1][0].toUpperCase()+nm[1].slice(1);got.push(pet.name)}
+    if(pet.type&&pet.pkg===undefined){const k=PKGS[pet.type].find(k=>(k.id.endsWith('full')&&/full groom|haircut|hair cut|trim|lion cut/.test(s))||(k.id.endsWith('bath')&&/\bbath|wash|shampoo/.test(s))||(k.id==='puppy'&&/puppy/.test(s))||(k.id.endsWith('nails')&&/nail/.test(s)));if(k){pet.pkg=k.id;got.push(k.name.toLowerCase())}}
+    if(pet.type&&pet.size===undefined&&current==='size'){const z=SIZES[pet.type].find(z=>s.includes(z[0])||s.includes(z[1].toLowerCase()));if(z){pet.size=z[0];got.push(z[1].toLowerCase())}}
+    if(/lion cut/.test(s)&&pet.type==='cat')setStyle('cat','lion');
+    if(/matt|knot|tangl/.test(s)&&!/no (matt|knot)/.test(s)&&pet.pkg&&pet.matted===undefined){pet.matted=true;got.push('some matting (+'+AED(MAT)+')')}}
+  if(order.area===undefined){const a=AREX.find(a=>a[1].test(s));if(a){order.area=a[0];got.push(a[0])}}
+  const dt=parseDate(s);if(dt&&order.date!==ymd(dt)){if(trySetDate(ymd(dt)))got.push(dlabel(ymd(dt)))}
+  const ph=t.match(/(\+?971|0)\s?5\d[\d\s-]{6,}/);if(ph&&current==='contact'){order.phone=ph[0].trim();got.push('your number')}
+  return got}
+function onText(t){me(t);const s=t.toLowerCase();
+  if(/[\u0600-\u06FF]/.test(t)){bot('<p dir="rtl" lang="ar">أهلاً وسهلاً! في النسخة الفعلية يرد المساعد بالعربية بالكامل. هذا العرض التجريبي يعمل بالإنجليزية فقط، يرجى اختيار أحد الخيارات أدناه.</p><p>Welcome! In the live version the assistant replies fully in Arabic. This demo runs in English only, so please pick an option below.</p>');if(mode==="order"&&current)ASK[current]();else greetChips();return}
+  if(mode==='track'&&!/^(new|book)/.test(s)){track(t);return}
+  if((/\b(track|status|where is|eta|my booking|running late)\b|paw-\d/.test(s)||(/^\+?[\d\s-]{9,}$/.test(t.trim())&&mode!=='order'))&&current!=='contact'){startTrack(t);return}
+  if(/(how much|price|cost|rates?\b)/.test(s)){priceList();if(mode==='order')ASK[current]();return}
+  const before=current;const got=extract(t);
+  if(current===before){
+    if(current==='name'&&pet.name===undefined&&t.trim().length<40){const parts=t.split(/[,–-]/);pet.name=parts[0].trim().split(/\s+/)[0].replace(/^\w/,c=>c.toUpperCase());if(parts[1]&&!pet.breed)pet.breed=parts[1].trim().replace(/\b\w/g,c=>c.toUpperCase());if(!got.includes(pet.name))got.unshift(pet.name)}
+    else if(current==='face'&&!got.length){setStyle('note',t.trim());bot('<p>Noted on the style card.</p>');renderBox();return ASK.face()}
+    else if(current==='address'&&t.trim().length>3&&!got.length){order.address=t.trim();return next()}}
+  if(got.length){bot(`<p>Got it: ${got.map(esc).join(', ')}.</p>`);return next()}
+  if(mode!=='order'){bot('<p>I can book a groom, tell you prices, or give you a live ETA for today. Try "Full groom for my shih tzu Bella on Saturday in JVC".</p>');return greetChips()}
+  bot("<p>Sorry, I didn't catch that. Tap an option or say it in your own words.</p>");ASK[current]()}
+
+/* ---------- other intents ---------- */
+function priceList(){const r=(t)=>PKGS[t].map(k=>`<tr><td>${esc(k.name)}</td><td class="n">${k.p.map(p=>p).join(' / ')}</td></tr>`).join('');
+  bot(`<p>Our prices in AED, by size, all at your door:</p><div class="scroll"><table><thead><tr><th>Dogs</th><th class="n">S / M / L / XL</th></tr></thead><tbody>${r('dog')}</tbody><thead><tr><th>Cats</th><th class="n">Short / Long hair</th></tr></thead><tbody>${r('cat')}</tbody></table></div><p style="margin-top:6px">De-matting ${AED(MAT)}, agreed before booking. Free call-out across Dubai.</p>`);if(mode!=='order')greetChips()}
+function startTrack(t){mode='track';if(/paw-\d|\d{7,}/i.test(t))return track(t);bot('<p>Sure. Your booking reference (for example PAW-30117) or the mobile number you booked with?</p>')}
+function track(t){db=load()||db;const q=t.toUpperCase().match(/PAW-\d+/)?.[0],dig=t.replace(/\D/g,'').slice(-9);mode=null;
+  const res=db.bookings.filter(b=>b.ref===q||(!q&&dig.length>=7&&b.phone.replace(/\D/g,'').endsWith(dig.slice(-7))));
+  const live=res.filter(b=>b.date>=ymd(today0())&&b.status!=='done').sort((a,b)=>a.date.localeCompare(b.date));
+  if(live.length){const b=live[0];watch=b.ref;seen[b.ref]=b.log.length;bot(`<p>Here's ${esc(b.pets.map(p=>p.name).join(' & '))}'s visit:</p>`+visitCard(b));return}
+  const prof=Object.values(db.profiles).find(p=>p.phone.replace(/\D/g,'').endsWith(dig.slice(-7)));
+  if(prof){bot(`<p>Welcome back, ${esc(prof.name.split(' ')[0])}! I have ${prof.pets.length>1?'these pets':'this pet'} saved:</p>`+prof.pets.map(p=>`<div class="rcpt"><b>${esc(p.name)}</b> · ${esc(p.breed||p.type)} · ${esc(PK[p.pkg].name)}<div class="style">${esc(styleText(p))}</div></div>`).join(''),
+    chips([['Rebook the same groom','re'],['Change the style','chg'],['Book something else','new']],(v,l)=>{me(l);order={pets:[],name:prof.name,phone:prof.phone,area:prof.area,address:prof.address};
+      if(v==='re'){order.pets=prof.pets.map(p=>JSON.parse(JSON.stringify(p)));order.petsDone=true;bot(`<p>Same style as last time, same address in ${esc(prof.area)}. Just pick a day.</p>`)}
+      else if(v==='chg'){pet={...JSON.parse(JSON.stringify(prof.pets[0])),style:undefined};order.skipMore=false}
+      next()}));return}
+  if(res.length){const b=res[0];bot('<p>That visit is complete. Thanks for grooming with us!</p>'+visitCard(b));return greetChips()}
+  bot("<p>I couldn't find a booking with that reference or number. Want to book a new groom?</p>");greetChips()}
+function visitCard(b){const si=SIDX[b.status]??0;const eta=b.eta&&['assigned','onway'].includes(b.status)?new Date(b.eta):null;
+  return `<div class="rcpt"><div class="ref">${esc(b.ref)}</div>${esc(dlabel(b.date))} · ${esc(SL[b.slot].label)}${b.groomer?' · '+esc(b.groomer):''}
+   ${eta?`<div class="eta">Arriving around ${hm(eta)}</div>`:''}
+   <div class="tl">${STEPS.map((s,i)=>`<div class="${i<=si?'on':''}"><i></i>${s[1]}</div>`).join('')}</div>
+   ${b.pets.filter(p=>p.style).map(p=>`<div class="style"><b>${esc(p.name)}'s style card:</b> ${esc(styleText(p))}</div>`).join('')}
+   <div class="lines">${priceLines(b)}</div><p style="margin:6px 0 0">${b.paid?'<span class="tag">Paid</span>':'<span class="tag g">Pay at the door · card or cash</span>'}</p></div>`}
+function checkUpdates(){if(!watch)return;const b=db.bookings.find(r=>r.ref===watch);if(!b)return;const n=seen[watch]||0;if(b.log.length<=n)return;
+  b.log.slice(n).forEach(e=>bot(`<p><b>Update ${esc(e.t)}</b> · ${esc(e.m)}</p>`+(e.photo?`<div class="pets">${b.pets.map(p=>`<figure>${petSvg(p,90)}<br>${esc(p.name)}, fresh from the van</figure>`).join('')}</div>`:''),e.late?chips([["That's fine",'ok'],['Please reschedule','rs']],(v,l)=>{me(l);bot(v==='ok'?'<p>Thank you for your patience! See you soon.</p>':'<p>No problem. I have released the slot. Which day suits you instead?</p>');if(v==='rs'){b.status='cancelled';b.log.push({t:tnow(),m:'Customer asked to reschedule'});seen[b.ref]=b.log.length;save();renderDash();order={pets:b.pets,petsDone:true,name:b.name,phone:b.phone,area:b.area,address:b.address};next()}}):null,'upd'));
+  seen[watch]=b.log.length}
+function greetChips(){bot('<p>What would you like to do?</p>',chips([['Book a groom','order'],['Prices','price'],["Today's ETA",'track'],['Try: "Full groom for my shih tzu Bella on Saturday in JVC"','ex']],(v,l)=>{
+  if(v==='ex'){onText('Full groom for my shih tzu named Bella on Saturday in JVC');return}me(l);if(v==='order'){order={pets:[]};pet={};next()}else if(v==='price')priceList();else startTrack('')}))}
+
+/* ---------- booking & payment ---------- */
+function confirmBooking(last4){db=load()||db;if(slotLeft(order.date,order.slot,holdId)<=0&&!db.holds.some(h=>h.id===holdId)){releaseHold();bot('<p>So sorry, that window was booked by someone else just now. Please choose another time.</p>');delete order.slot;next();return false}
+  let ref;do{ref='PAW-'+Math.floor(50000+Math.random()*49999)}while(db.bookings.some(b=>b.ref===ref));
+  const b={ref,created:Date.now(),name:order.name,phone:order.phone,pets:order.pets,area:order.area,address:order.address,date:order.date,slot:order.slot,pay:order.pay,paid:!!last4,card:last4,status:'booked',groomer:'',eta:null,log:[{t:tnow(),m:'Booking confirmed'}]};
+  db.holds=db.holds.filter(h=>h.id!==holdId);holdId=null;db.bookings.push(b);
+  db.profiles[order.phone.replace(/\D/g,'').replace(/^971/,'0')]={name:order.name,phone:order.phone,area:order.area,address:order.address,pets:order.pets};save();watch=ref;seen[ref]=1;
+  const wa=`Hi ${b.name}, ${b.pets.map(p=>p.name).join(' & ')}'s groom ${ref} is booked!\n${dlabel(b.date)}, arrival ${SL[b.slot].label}\n${b.pets.map(p=>p.name+': '+PK[p.pkg].name+(p.style?' ('+styleText(p)+')':'')).join('\n')}\nTotal ${AED(quote(b).total)} · ${b.paid?'paid by card':'pay at the door, card or cash'}\nYou'll get a live ETA on the day.`;
+  const w=el(`<div class="rcpt"><div class="ref">${esc(ref)}</div><span class="tag">Confirmed${b.paid?' · paid':''}</span>${summaryList(b)}<div class="lines">${priceLines(b)}</div><p style="margin:10px 0 0;font-size:13px"><b>WhatsApp confirmation (preview)</b></p><div class="wa"></div></div>`);
+  w.querySelector('.wa').textContent=wa;bot("<p>All booked! Style cards are saved, so next time it's one tap. Open the groomer dashboard to see the visit on the route.</p>",w);
+  order={pets:[]};pet={};current=null;mode=null;renderBox();renderDash();greetChips();return true}
+const modal=$('#modal');
+function luhn(n){let s=0,a=false;for(let i=n.length-1;i>=0;i--){let d=+n[i];if(a){d*=2;if(d>9)d-=9}s+=d;a=!a}return s%10===0}
+function openPay(){const t=quote(order).total;$('#payAmt').textContent=AED(t);$('#payBtn').textContent='Pay '+AED(t);$('#payErr').textContent='';$('#cName').value=order.name||'';modal.classList.add('on');$('#cNum').focus()}
+$('#payX').onclick=()=>{modal.classList.remove('on');bot('<p>No problem, nothing was charged. You can also choose to pay at the door.</p>')};
+$('#cNum').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,19).replace(/(.{4})/g,'$1 ').trim()};
+$('#cExp').oninput=e=>{let v=e.target.value.replace(/\D/g,'').slice(0,4);e.target.value=v.length>2?v.slice(0,2)+' / '+v.slice(2):v};
+$('#payF').onsubmit=e=>{e.preventDefault();const err=$('#payErr'),num=$('#cNum').value.replace(/\s/g,''),ex=$('#cExp').value.replace(/\D/g,''),cvc=$('#cCvc').value.trim();
+  if($('#cName').value.trim().length<2)return err.textContent='Enter the name on the card.';if(num.length<13||!luhn(num))return err.textContent='That card number is not valid.';
+  const mm=+ex.slice(0,2),yy=+ex.slice(2);if(ex.length!==4||mm<1||mm>12||new Date(2000+yy,mm,1)<=new Date())return err.textContent='Check the expiry date.';if(!/^\d{3,4}$/.test(cvc))return err.textContent='Enter the 3-digit CVC.';
+  db=load()||db;if(slotLeft(order.date,order.slot,holdId)<=0&&!db.holds.some(h=>h.id===holdId)){modal.classList.remove('on');releaseHold();bot('<p>So sorry, that window was booked by someone else just now, so I stopped before charging your card. Please choose another time.</p>');delete order.slot;next();return}
+  err.textContent='';const btn=$('#payBtn');btn.disabled=true;btn.innerHTML='<span class="spin"></span>Authorising payment…';
+  setTimeout(()=>{btn.disabled=false;if(num==='4000000000000002'){err.textContent='Card declined by the bank. Try another card, or pay at the door.';btn.textContent='Pay '+AED(quote(order).total);return}
+    modal.classList.remove('on');confirmBooking(num.slice(-4))},1300)};
+
+/* ---------- side box ---------- */
+function renderBox(){const all=[...(order.pets||[]),...(pet.type?[pet]:[])];
+  $('#box').innerHTML=`<h2>Your booking</h2><div class="pets">${all.length?all.map(p=>`<figure>${petSvg(p)}<br>${esc(p.name||'New pet')}</figure>`).join(''):petSvg(null,90)}</div>`+
+   (all.length||order.area?summaryList({...order,pets:all})+(quote({...order,pets:all})?`<div class="lines">${priceLines({...order,pets:all})}</div>`:''):'<p class="empty">Your booking fills in as you chat: each pet, its style card, the price by size, and your arrival window.</p>')+(holdId?`<div class="hold" id="holdT"></div>`:'');tick()}
+function tick(){const h=$('#holdT');if(!h)return;const s=Math.max(0,Math.round((holdExp-Date.now())/1000));h.textContent=s?`Window held for you: ${Math.floor(s/60)}:${pad(s%60)}`:'Hold expired. The window is checked again when you book.'}
+setInterval(tick,1000);
+
+/* ---------- dashboard ---------- */
+function renderDash(){if($('#viewD').hidden)return;purge();const t=ymd(today0());
+  const live=db.bookings.filter(b=>b.status!=='cancelled');const todays=live.filter(b=>b.date===t).sort((a,b)=>a.slot.localeCompare(b.slot));
+  const up=live.filter(b=>b.date>=t&&b.status!=='done');
+  $('#kpis').innerHTML=[["Today's visits",todays.length+' / '+db.settings.dailyLimit],['Pets today',todays.reduce((a,b)=>a+b.pets.length,0)],['On the road now',todays.filter(b=>['onway','arrived','grooming'].includes(b.status)).length],['Upcoming bookings',AED(up.reduce((a,b)=>a+quote(b).total,0))]]
+    .map(([k,v])=>`<div class="panel kpi"><span>${k}</span><b>${esc(v)}</b></div>`).join('');
+  $('#route').innerHTML='<thead><tr><th>Window</th><th>Customer & pets</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+(todays.length?todays.map(b=>{const si=SIDX[b.status];const nx=STEPS[si+1];
+    return `<tr><td><b>${esc(SL[b.slot].label)}</b><br><small>${esc(b.area)}</small></td><td>${esc(b.name)} · ${esc(b.ref)}<br><small>${b.pets.map(p=>esc(p.name)+' ('+esc(PK[p.pkg].name)+')').join(', ')}</small>${b.pets.filter(p=>p.style).map(p=>`<br><small>✂ ${esc(styleText(p))}</small>`).join('')}</td>
+    <td><span class="tag ${si>=5?'':'g'}">${STEPS[si][1]}</span>${b.eta&&['assigned','onway'].includes(b.status)?'<br><small>ETA '+hm(new Date(b.eta))+'</small>':''}<br><small>${b.paid?'Paid':'Pay at door'}</small></td>
+    <td>${nx?`<button class="mini a" data-nx="${esc(b.ref)}">→ ${nx[1]}</button>`:''}${['assigned','onway'].includes(b.status)?`<br><button class="mini l" data-late="${esc(b.ref)}">Running late +20 min</button>`:''}</td></tr>`}).join(''):'<tr><td colspan="4" class="empty">No visits today.</td></tr>')+'</tbody>';
+  let caps='';for(let i=0;i<14;i++){const s=ymd(addDays(today0(),i)),n=used(s),bl=db.settings.blocked.includes(s),L=db.settings.dailyLimit,full=bl||n>=L;caps+=`<div class="cap"><span>${esc(dlabel(s))}</span><div class="bar"><i class="${full?'full':''}" style="width:${bl?100:Math.min(100,n/L*100)}%"></i></div><span>${bl?'Closed':n+'/'+L}</span></div>`}
+  $('#caps').innerHTML=caps;
+  const rows=db.bookings.filter(b=>b.date>t&&b.status!=='cancelled'||!b.sample).sort((a,b)=>(a.date+a.slot).localeCompare(b.date+b.slot)).slice(0,15);
+  $('#tbl').innerHTML='<thead><tr><th>Ref</th><th>Date</th><th>Customer</th><th>Pets</th><th>Total</th><th>Payment</th></tr></thead><tbody>'+rows.map(b=>`<tr><td>${esc(b.ref)}${b.sample?'':' <span class="tag">New</span>'}</td><td>${esc(dlabel(b.date))}<br><small>${esc(SL[b.slot].label)}</small></td><td>${esc(b.name)}<br><small>${esc(b.area)}</small></td><td>${b.pets.map(p=>esc(p.name)+' · '+esc(PK[p.pkg].name)).join('<br>')}</td><td class="n">${AED(quote(b).total)}</td><td><span class="tag ${b.paid?'':'g'}">${b.paid?'Paid':'At door'}</span></td></tr>`).join('')+'</tbody>';
+  $('#sLimit').value=db.settings.dailyLimit;$('#sSlot').value=db.settings.slotCap;$('#sLead').value=db.settings.leadHours;
+  $('#blk').innerHTML=db.settings.blocked.slice().sort().map(d=>`<button class="mini" data-u="${esc(d)}">${esc(dlabel(d))} ×</button>`).join('')||'<span class="empty">No closed days.</span>'}
+$('#route').onclick=e=>{const n=e.target.closest('[data-nx]'),l=e.target.closest('[data-late]');
+  if(n){const b=db.bookings.find(r=>r.ref===n.dataset.nx);const nx=STEPS[SIDX[b.status]+1][0];b.status=nx;let m='';
+    if(nx==='assigned'){b.groomer=b.groomer||GROOMERS[b.ref.charCodeAt(b.ref.length-1)%2];const st=new Date(b.date+'T00:00');st.setHours(SL[b.slot].h,30);if(st<new Date()){st.setTime(Date.now()+40*60e3)}b.eta=st.getTime();m=`${b.groomer.split(' ')[0]} is your groomer today. Planned arrival around ${hm(st)}.`}
+    if(nx==='onway'){const st=new Date(Math.max(Date.now()+20*60e3,b.eta||0));b.eta=st.getTime();m=`${b.groomer.split(' ')[0]} is on the way. Arriving around ${hm(st)}.`}
+    if(nx==='arrived')m=`${b.groomer.split(' ')[0]} has arrived. Before starting, she will read back the style card: ${b.pets.map(p=>p.name+(p.style?' – '+styleText(p):'')).join('; ')}.`;
+    if(nx==='grooming')m='Grooming has started. Sit back and relax!';
+    if(nx==='done'){m=`All done! ${b.pets.map(p=>p.name).join(' & ')} looks fabulous.${b.paid?'':' Total '+AED(quote(b).total)+', card or cash to the groomer.'}`;b.log.push({t:tnow(),m,photo:true});save();renderDash();checkUpdates();return}
+    b.log.push({t:tnow(),m});save();renderDash();checkUpdates();return}
+  if(l){const b=db.bookings.find(r=>r.ref===l.dataset.late);b.eta=(b.eta||Date.now())+20*60e3;b.log.push({t:tnow(),m:`Sorry, ${(b.groomer||'your groomer').split(' ')[0]} is running about 20 minutes late because the last groom took longer. New arrival time around ${hm(new Date(b.eta))}. Does that still work?`,late:true});save();renderDash();checkUpdates()}};
+$('#blk').onclick=e=>{const b=e.target.closest('[data-u]');if(!b)return;db.settings.blocked=db.settings.blocked.filter(d=>d!==b.dataset.u);save();renderDash()};
+$('#bAdd').onclick=()=>{const v=$('#bDate').value;if(v&&!db.settings.blocked.includes(v)){db.settings.blocked.push(v);save();renderDash()}};
+[['#sLimit','dailyLimit',1],['#sSlot','slotCap',1],['#sLead','leadHours',0]].forEach(([id,k,min])=>$(id).onchange=e=>{db.settings[k]=Math.max(min,Math.min(240,parseInt(e.target.value)||min));save();renderDash()});
+$('#reset').onclick=e=>{const b=e.target;if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Click again to reset';return}
+  db=seed();save();holdId=null;order={pets:[]};pet={};watch=null;seen={};b.dataset.armed='';b.textContent='Reset demo data';renderDash();renderBox();log.innerHTML='';greet()};
+$('#csv').onclick=()=>{const cols=['ref','status','date','slot','name','phone','area','address','pets','styles','total','pay','paid'];const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const lines=[cols.join(',')].concat(db.bookings.map(b=>cols.map(c=>q(c==='slot'?SL[b.slot].label:c==='pets'?b.pets.map(p=>p.name+' – '+PK[p.pkg].name).join('; '):c==='styles'?b.pets.map(styleText).filter(Boolean).join('; '):c==='total'?quote(b).total:b[c])).join(',')));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download='grooming-bookings.csv';document.body.appendChild(a);a.click();a.remove()};
+
+/* ---------- tabs, sync, start ---------- */
+function tab(d){$('#viewC').hidden=d;$('#viewD').hidden=!d;$('#tabC').setAttribute('aria-selected',!d);$('#tabD').setAttribute('aria-selected',d);if(d)renderDash();else checkUpdates()}
+$('#tabC').onclick=()=>tab(false);$('#tabD').onclick=()=>tab(true);
+window.addEventListener('storage',e=>{if(e.key===KEY){const s=load();if(s){db=s;renderDash();checkUpdates()}}});
+$('#compose').onsubmit=e=>{e.preventDefault();const v=$('#txt').value.trim();if(!v)return;$('#txt').value='';onText(v)};
+function greet(){bot("<p>Marhaba! I'm Luna from Pawfect. I can book a groom at your door, save your pet's style so it's right every time, and send you a live ETA on the day.</p><p>Tell me about your pet, or pick an option.</p>");greetChips()}
+db=load();if(!db){db=seed();save()}
+renderBox();greet();
+}
+</script>
+</body>
+</html>
